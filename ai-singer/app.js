@@ -29,6 +29,29 @@
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  // 有限数守卫：任何 NaN / Infinity / null / 非数字都回退到安全值
+  function finite(v, fallback) {
+    return typeof v === "number" && isFinite(v) ? v : fallback;
+  }
+  // 音色特征清洗：所有字段必须是有限数，否则视为无效音色
+  function sanitizeFeatures(fp) {
+    if (!fp) return null;
+    var pitch = finite(fp.pitch, 0);
+    var bright = finite(fp.bright, NaN);
+    var dyn = finite(fp.dyn, NaN);
+    var voiced = finite(fp.voiced, NaN);
+    var pitchStd = finite(fp.pitchStd, NaN);
+    if (!(pitch > 60 && pitch < 2000) || !isFinite(bright) || !isFinite(dyn) ||
+        !isFinite(voiced) || !isFinite(pitchStd)) return null;
+    return {
+      pitch: pitch,
+      pitchStd: clamp(pitchStd, 0, 500),
+      bright: clamp(bright, 0, 1),
+      dyn: clamp(dyn, 0, 1),
+      voiced: clamp(voiced, 0, 1),
+      seconds: finite(fp.seconds, 0)
+    };
+  }
   function median(arr) {
     if (!arr.length) return 0;
     var a = arr.slice().sort(function (x, y) { return x - y; });
@@ -58,8 +81,21 @@
     toastTimer = setTimeout(function () { el.className = ""; }, 2800);
   }
 
-  var voices = load(VKEY, []);
-  var works = load(WKEY, []);
+  // 旧版本可能存进了 NaN 特征（JSON 里变成 null），加载时剔除坏音色，避免合成时报错
+  var rawVoices = load(VKEY, []);
+  var droppedVoices = 0;
+  var voices = (Array.isArray(rawVoices) ? rawVoices : []).filter(function (v) {
+    if (!v) { droppedVoices++; return false; }
+    var f = sanitizeFeatures(v);
+    if (!f) { droppedVoices++; return false; }
+    v.pitch = f.pitch; v.pitchStd = f.pitchStd; v.bright = f.bright;
+    v.dyn = f.dyn; v.voiced = f.voiced; v.seconds = f.seconds;
+    return true;
+  });
+  var rawWorks = load(WKEY, []);
+  var works = Array.isArray(rawWorks) ? rawWorks : [];
+  // 把清洗结果写回本地，坏音色不再反复出现
+  if (Array.isArray(rawVoices) && voices.length !== rawVoices.length) save(VKEY, voices);
 
   /* ---------------- 音频上下文 ---------------- */
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -146,7 +182,8 @@
           if (idx < need) s += d[idx] / chN;
         }
       }
-      x[i] = s / dec;
+      // 解码出的采样可能是 NaN（某些手机解码器异常），直接清零，避免污染后续所有特征
+      x[i] = isFinite(s) ? s / dec : 0;
     }
 
     var N = 1024, H = 512;
@@ -196,24 +233,28 @@
     if (pitches.length < 8) return null;
 
     var pitch = median(pitches);
+    if (!isFinite(pitch) || pitch <= 0) return null; // 基频异常，整段作废
     var pv = pitches.map(function (p) { return Math.abs(p - pitch); });
     var pitchStd = median(pv);
 
     var z = median(voicedZcr);
     var bright = clamp((z - 0.015) / 0.11, 0.05, 1);
     var meanR = voicedRms.reduce(function (a, b) { return a + b; }, 0) / voicedRms.length;
-    var vr = Math.sqrt(voicedRms.reduce(function (a, b) { a += (b - meanR) * (b - meanR); }, 0) / voicedRms.length);
-    var dyn = clamp(vr / meanR / 0.7, 0.05, 1);
+    // 全静音或解码异常时 meanR 可能为 0 / NaN，此时动态值给安全下限，绝不让 NaN 流出去
+    var dyn = meanR > 1e-9 && isFinite(meanR)
+      ? clamp(Math.sqrt(voicedRms.reduce(function (a, b) { a += (b - meanR) * (b - meanR); }, 0) / voicedRms.length) / meanR / 0.7, 0.05, 1)
+      : 0.05;
     var voiced = clamp(frameCount ? pitches.length / frameCount : 0, 0.05, 1);
 
-    return {
+    var result = {
       pitch: Math.round(pitch * 10) / 10,
       pitchStd: Math.round(pitchStd * 10) / 10,
       bright: Math.round(bright * 100) / 100,
       dyn: Math.round(dyn * 100) / 100,
       voiced: Math.round(voiced * 100) / 100,
-      seconds: Math.round(buf.duration)
+      seconds: finite(Math.round(buf.duration), 0)
     };
+    return sanitizeFeatures(result); // 最后一道闸：任何一个字段非有限就返回 null
   }
 
   function midiName(hz) {
@@ -478,12 +519,26 @@
     return oc.createPeriodicWave(real, imag);
   }
 
-  async function renderSong(fp, lyrics, durTarget, seed, lvl, onStep) {
+  // 所有 AudioParam 写入都过这道闸：非有限值直接给可读错误，而不是浏览器抛难懂的异常
+  function setParam(param, value, label) {
+    if (typeof value !== "number" || !isFinite(value)) {
+      throw new Error("音频参数异常（" + label + "），请重新导入音色");
+    }
+    param.value = value;
+  }
+
+  async function renderSong(fpRaw, lyrics, durTarget, seed, lvl, onStep) {
     var lines = syllabify(lyrics);
     if (!lines.length) throw new Error("歌词里没有可唱的字");
     if (!AC) throw new Error("浏览器不支持 Web Audio");
+    // 合成前再次校验音色特征：即使外部传入坏数据也不会写成 NaN 音频参数
+    var fp = sanitizeFeatures(fpRaw);
+    if (!fp) throw new Error("音色特征异常，请删除该音色后重新导入音频");
+    durTarget = clamp(finite(durTarget, 30), 5, 60);
+    lvl = clamp(Math.floor(finite(lvl, 1)), 1, 6);
+    seed = finite(seed, 1) >>> 0;
 
-    var rand = mulberry32(seed >>> 0);
+    var rand = mulberry32(seed);
     var mel = makeMelody(lines, durTarget, fp, rand);
     if (!mel || !mel.events.length) throw new Error("歌词太长，无法压缩到时限内，请删减几句");
 
@@ -493,14 +548,14 @@
     var oc = new OAC(2, Math.ceil(sr * (mel.total + 1.3)), sr);
 
     // 主链：master → 压缩 → 干声出口；并联混响
-    var master = oc.createGain(); master.gain.value = 0.85;
+    var master = oc.createGain(); setParam(master.gain, 0.85, "总音量");
     var comp = oc.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 4;
+    setParam(comp.threshold, -18, "压缩阈值"); setParam(comp.ratio, 4, "压缩比");
     master.connect(comp);
     comp.connect(oc.destination);
     var conv = oc.createConvolver();
     conv.buffer = impulse(oc, 1.7, 2.6);
-    var wet = oc.createGain(); wet.gain.value = 0.22;
+    var wet = oc.createGain(); setParam(wet.gain, 0.22, "混响量");
     comp.connect(conv); conv.connect(wet); wet.connect(oc.destination);
 
     var k = 1.3 + 2.1 * (1 - fp.bright);
@@ -519,14 +574,14 @@
       parts.forEach(function (p) {
         var osc = oc.createOscillator();
         osc.setPeriodicWave(wave);
-        osc.frequency.value = midiF(p.m);
-        osc.detune.value = p.det;
+        setParam(osc.frequency, midiF(p.m), "音高");
+        setParam(osc.detune, p.det, "音分偏移");
 
         // 颤音
         var vib = oc.createOscillator();
-        vib.frequency.value = 5 + fp.dyn * 1.8;
+        setParam(vib.frequency, 5 + fp.dyn * 1.8, "颤音频率");
         var vibG = oc.createGain();
-        vibG.gain.value = f0 * (0.006 + 0.02 * fp.dyn) * (lvl >= 4 ? 1.4 : 1);
+        setParam(vibG.gain, f0 * (0.006 + 0.02 * fp.dyn) * (lvl >= 4 ? 1.4 : 1), "颤音深度");
         vib.connect(vibG); vibG.connect(osc.frequency);
 
         // 共振峰滤波（模拟元音口型）
@@ -535,10 +590,10 @@
         FORMANTS[ev.vowel].forEach(function (F, fi) {
           var bp = oc.createBiquadFilter();
           bp.type = "bandpass";
-          bp.frequency.value = F * fScale;
-          bp.Q.value = 8 + fi * 3;
+          setParam(bp.frequency, F * fScale, "共振峰频率");
+          setParam(bp.Q, 8 + fi * 3, "滤波Q值");
           var fg = oc.createGain();
-          fg.gain.value = [1, 0.55, 0.28][fi];
+          setParam(fg.gain, [1, 0.55, 0.28][fi], "共振峰增益");
           env.connect(bp); bp.connect(fg); fg.connect(master);
         });
 
@@ -557,7 +612,7 @@
         var ns = oc.createBufferSource();
         ns.buffer = noiseBuf(oc, 0.04);
         var nb = oc.createBiquadFilter();
-        nb.type = "bandpass"; nb.frequency.value = 3200; nb.Q.value = 1.2;
+        nb.type = "bandpass"; setParam(nb.frequency, 3200, "咬字频率"); setParam(nb.Q, 1.2, "咬字Q值");
         var ng = oc.createGain();
         ng.gain.setValueAtTime(0.09, t0);
         ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
@@ -575,9 +630,9 @@
       [0, 7].forEach(function (iv) {
         var p = oc.createOscillator();
         p.type = "triangle";
-        p.frequency.value = midiF(rootM + iv);
+        setParam(p.frequency, midiF(rootM + iv), "和弦音高");
         var lp = oc.createBiquadFilter();
-        lp.type = "lowpass"; lp.frequency.value = 700;
+        lp.type = "lowpass"; setParam(lp.frequency, 700, "和弦滤波");
         var g = oc.createGain();
         var gv = 0.045 * (lvl >= 5 ? 1.5 : 1);
         g.gain.setValueAtTime(0.0001, ct);
@@ -623,7 +678,7 @@
     var v = voices[+vi];
     var lyrics = $("#lyrics").value.trim() ||
       "晚风轻轻吹过屋檐\n星子落进我的琴弦\n唱一句给你的夏天\n让梦停在音符上面";
-    var dur = +$("#dur").value;
+    var dur = clamp(finite(+$("#dur").value, 30), 15, 60);
     var name = $("#workName").value.trim() || ("作品 " + (works.length + 1) + " · " + v.name);
 
     var st = $("#genStatus");
@@ -816,5 +871,8 @@
     bindUI();
     renderVoices();
     renderWorks();
+    if (droppedVoices) {
+      toast("已自动清理 " + droppedVoices + " 个异常音色，请重新导入这些音频", "err");
+    }
   });
 })();
