@@ -27,7 +27,7 @@ window.WORKS = {
       cover: "journey/cover.svg",
       url: "journey/",
       featured: true
-    }
+    },
     {
       id: "w-mlp-stock-2026",
       title: "涨跌之间 · 一个 MLP 的学习现场",
@@ -39,7 +39,7 @@ window.WORKS = {
       cover: "",
       url: "mlp/",
       featured: true
-    }
+    },
     {
       id: "w-ai-music-2026",
       title: "[作业3] AI 音乐 · 纯音实验室",
