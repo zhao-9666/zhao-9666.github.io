@@ -3,7 +3,255 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 歌手 · 声音实验室</title><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI 歌手 · 声音实验室</title>
+<meta name="description" content="收录音色特征，用你的音色在浏览器里合成歌曲，并给作品打分。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 背景特效：极光 + 流光 -->
+<div class="aurora a1" aria-hidden="true"></div>
+<div class="aurora a2" aria-hidden="true"></div>
+<div class="aurora a3" aria-hidden="true"></div>
+<div class="beam b1" aria-hidden="true"></div>
+<div class="beam b2" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../">← 返回作品集</a>
+  <h1>AI 歌手 · 声音实验室</h1>
+  <p class="sub">收录音色 → 学习特征 → 合成歌曲 → 评价成长</p>
+</header>
+
+<main>
+
+  <!-- 三步上手 -->
+  <section class="steps" aria-label="使用流程">
+    <div class="step"><span class="s-num">1</span><b>收录音色</b><em>导入免费歌曲，或录下自己的声音</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">2</span><b>写词生成</b><em>输入歌词，60 秒内合成一首歌</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">3</span><b>打分分享</b><em>给作品评分，看它一步步变好</em></div>
+  </section>
+
+  <!-- 舞台：可拖拽卡通小歌手 -->
+  <section class="stage" id="stage" aria-label="卡通舞台">
+    <!-- 小歌手 1：戴帽子的主唱 -->
+    <div class="buddy b-singer" style="left:8%;top:22%" title="按住我拖拽">
+      <svg viewBox="0 0 120 130" width="110" height="119">
+        <ellipse cx="60" cy="118" rx="40" ry="9" fill="#b9a3e8" opacity=".35"/>
+        <path d="M38 122 Q38 88 60 88 Q82 88 82 122 Z" fill="#7c5cff"/>
+        <path d="M46 122 Q46 96 60 96 Q74 96 74 122 Z" fill="#fff" opacity=".85"/>
+        <circle cx="60" cy="62" r="26" fill="#ffe3d2"/>
+        <path d="M34 56 Q34 34 60 34 Q86 34 86 56 Z" fill="#5a3fd6"/>
+        <ellipse cx="60" cy="38" rx="34" ry="12" fill="#6b4ee6"/>
+        <ellipse cx="60" cy="33" rx="34" ry="10" fill="#8f72ff"/>
+        <circle cx="60" cy="24" r="7" fill="#ffd76e"/>
+        <circle cx="50" cy="63" r="4.5" fill="#33255e"/>
+        <circle cx="70" cy="63" r="4.5" fill="#33255e"/>
+        <circle cx="51.5" cy="61.5" r="1.5" fill="#fff"/>
+        <circle cx="71.5" cy="61.5" r="1.5" fill="#fff"/>
+        <circle cx="42" cy="70" r="4" fill="#ffb3c8" opacity=".7"/>
+        <circle cx="78" cy="70" r="4" fill="#ffb3c8" opacity=".7"/>
+        <path d="M55 73 Q60 78 65 73" stroke="#33255e" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <rect x="80" y="66" width="7" height="16" rx="3.5" fill="#33255e" transform="rotate(-24 84 74)"/>
+        <circle cx="89" cy="63" r="6.5" fill="#33255e"/>
+        <circle cx="89" cy="63" r="3" fill="#ffd76e"/>
+      </svg>
+    </div>
+    <!-- 小歌手 2：音符猫 -->
+    <div class="buddy b-cat" style="left:56%;top:10%" title="按住我拖拽">
+      <svg viewBox="0 0 110 110" width="96" height="96">
+        <ellipse cx="55" cy="100" rx="34" ry="7" fill="#b9a3e8" opacity=".35"/>
+        <path d="M30 34 L38 14 L48 32 Z" fill="#6b4ee6"/>
+        <path d="M80 34 L72 14 L62 32 Z" fill="#6b4ee6"/>
+        <path d="M33 31 L38 20 L44 30 Z" fill="#ffb3c8"/>
+        <path d="M77 31 L72 20 L66 30 Z" fill="#ffb3c8"/>
+        <circle cx="55" cy="52" r="30" fill="#fff" stroke="#6b4ee6" stroke-width="3"/>
+        <path d="M46 50 Q48 54 52 50" stroke="#33255e" stroke-width="2.5" fill="none" stroke-linecap="round" transform="rotate(180 49 50)"/>
+        <circle cx="46" cy="49" r="4" fill="#33255e"/>
+        <circle cx="64" cy="49" r="4" fill="#33255e"/>
+        <path d="M50 62 Q55 67 60 62" stroke="#33255e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M28 52 L14 50 M28 58 L15 60 M82 52 L96 50 M82 58 L95 60" stroke="#6b4ee6" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="88" cy="38" r="3" fill="#ffd76e"/>
+        <path d="M85 38 L85 24 Q92 22 93 30" stroke="#ffd76e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- 小歌手 3：机器人 DJ -->
+    <div class="buddy b-bot" style="left:78%;top:48%" title="按住我拖拽">
+      <svg viewBox="0 0 120 120" width="100" height="100">
+        <ellipse cx="60" cy="110" rx="36" ry="8" fill="#b9a3e8" opacity=".35"/>
+        <line x1="60" y1="14" x2="60" y2="26" stroke="#5a3fd6" stroke-width="3"/>
+        <circle cx="60" cy="12" r="5" fill="#ffd76e"/>
+        <rect x="24" y="26" width="72" height="56" rx="18" fill="#8f72ff"/>
+        <rect x="32" y="34" width="56" height="38" rx="12" fill="#1f1740"/>
+        <circle cx="48" cy="53" r="7" fill="#7ee0ff"/>
+        <circle cx="72" cy="53" r="7" fill="#7ee0ff"/>
+        <rect x="52" y="66" width="16" height="4" rx="2" fill="#7ee0ff"/>
+        <rect x="16" y="40" width="10" height="26" rx="5" fill="#5a3fd6"/>
+        <rect x="94" y="40" width="10" height="26" rx="5" fill="#5a3fd6"/>
+        <rect x="40" y="82" width="40" height="22" rx="10" fill="#6b4ee6"/>
+        <circle cx="60" cy="93" r="6" fill="#ffd76e"/>
+      </svg>
+    </div>
+    <!-- 漂浮音符（也可拖拽） -->
+    <div class="buddy b-note1" style="left:34%;top:64%" title="按住我拖拽">
+      <svg viewBox="0 0 60 70" width="46" height="54">
+        <circle cx="20" cy="56" r="10" fill="#7c5cff"/>
+        <path d="M29 56 L29 18 Q40 14 44 24" stroke="#7c5cff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="45" cy="47" r="8" fill="#c86dd7"/>
+        <path d="M52 47 L52 20" stroke="#c86dd7" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="buddy b-note2" style="left:66%;top:74%" title="按住我拖拽">
+      <svg viewBox="0 0 60 70" width="40" height="46">
+        <circle cx="24" cy="54" r="9" fill="#5aa2ff"/>
+        <path d="M32 54 L32 16 Q44 12 46 24" stroke="#5aa2ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="stage-caption">✦ 舞台上的小家伙们都能按住拖拽</div>
+  </section>
+
+  <!-- ① 音色库 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>① 音色库</h2>
+      <span class="pill" id="voiceCount">0 / 6</span>
+    </div>
+    <p class="hint">
+      从<b>免费歌曲</b>里提取音色、曲风、音调特征（每个音色是一组统计特征，存在你自己浏览器里）。
+      免费无版权来源推荐：Pixabay Music、FreePD、耳聆网 —— 下载音频文件后点下方按钮导入，一次可选多个。
+    </p>
+    <div class="addbar">
+      <label class="btn primary">♪ 导入音频文件
+        <input type="file" id="fileIn" accept="audio/*" multiple hidden />
+      </label>
+      <button class="btn ghost" id="recBtn" type="button">● 录入我的音色</button>
+      <span class="rectime" id="recTime"></span>
+    </div>
+    <p class="micnote" id="micNote">录音需要浏览器允许麦克风；GitHub Pages（https）下可直接使用。</p>
+    <div class="vgrid" id="voiceGrid"></div>
+    <div class="levelbox">
+      <div class="level-head"><b>生成能力</b><span id="levelName">尚未学习</span></div>
+      <div class="bar"><i id="levelBar" style="width:0%"></i></div>
+      <ul class="unlocks" id="unlockList"></ul>
+      <p class="lvlnote">每收录一个音色，模型都会学到新的音高区间、明暗与气息特征 —— 样本越丰富，合成歌曲的和声层次与咬字细节越多。</p>
+    </div>
+  </section>
+
+  <!-- ② 生成歌曲 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>② 生成歌曲</h2>
+    </div>
+    <div class="genform">
+      <div class="frow">
+        <label>选择音色
+          <select id="voiceSel"><option value="">（先去 ① 收录音色）</option></select>
+        </label>
+        <label>作品名称
+          <input id="workName" type="text" maxlength="30" placeholder="我的第一首歌" />
+        </label>
+      </div>
+      <label>歌词（每行一句，标点自动断句）
+        <textarea id="lyrics" rows="4" placeholder="晚风轻轻吹过屋檐&#10;星子落进我的琴弦"></textarea>
+      </label>
+      <label>时长：<b id="durVal">30</b> 秒（最长 60 秒）
+        <input type="range" id="dur" min="15" max="60" step="5" value="30" />
+      </label>
+      <div class="genbtns">
+        <button class="btn primary big" id="genBtn" type="button">✦ 生成歌曲</button>
+      </div>
+      <p class="genstatus" id="genStatus"></p>
+      <div class="player" id="playerBox" hidden>
+        <audio id="player" controls></audio>
+        <a class="btn ghost" id="dl" href="#" download="ai-song.wav">⬇ 下载 WAV</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 作品与评价 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>③ 作品与评价</h2>
+      <span class="pill" id="workCount">0 首</span>
+    </div>
+    <div class="worklist" id="workList"></div>
+  </section>
+
+  <!-- ④ 应用场景与思考 ============================================
+       ★ 想增删观点 / 修改分析：直接编辑下面这个区块即可 ——
+       · 场景卡：复制或删除一个 <div class="scene">…</div>，改里面的文字
+       · 优劣分析：在 .pro / .con 两个 <ul> 里增删 <li> 条目
+       · 文字改动不影响任何样式和功能
+       ============================================================ -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>④ 应用场景与思考</h2>
+      <span class="pill">我为什么做它</span>
+    </div>
+
+    <div class="scene-grid">
+      <div class="scene">
+        <div class="s-icon">🎤</div>
+        <h3>让没有声乐基础的人，也能听见自己的声音</h3>
+        <p>五音不全没关系。录 10 秒话音，实验室提取你的音色特征，替你"唱"出你写的歌词——第一次听见"自己的声音在唱歌"，是很多人埋了很久的愿望。</p>
+      </div>
+      <div class="scene">
+        <div class="s-icon">🔓</div>
+        <h3>打破歌曲制作的垄断</h3>
+        <p>一首歌从写词、编曲、进棚到发行，门槛和成本把大多数人挡在门外。当制作工具装进每个人的浏览器，"做歌"就从少数人的职业，变成所有人都能用的表达。</p>
+      </div>
+      <div class="scene">
+        <div class="s-icon">🎁</div>
+        <h3>更贴合自己，做一首"只属于我"的歌</h3>
+        <p>生日祝福、毕业纪念、想对某个人说的一句话——市面上的歌是唱给大众的，而你写的词、用你自己的音色合成的歌，只为那一个想唱给的人而存在。</p>
+      </div>
+    </div>
+
+    <div class="procon">
+      <div class="pro">
+        <h3>✦ 优势</h3>
+        <ul>
+          <li><b>零门槛：</b>不需要乐器、乐理和录音设备，会用浏览器就能完成一次完整的音乐创作</li>
+          <li><b>零成本、零上传：</b>全部计算在本地浏览器完成，完全免费，声音隐私不出电脑</li>
+          <li><b>个性化表达：</b>歌词、音色、时长全部由使用者决定，比现成歌曲更贴合具体场景</li>
+          <li><b>教学价值：</b>把"特征提取 → 建模 → 生成"的 AI 工作流完整摆在你眼前，每一步都能拆开看</li>
+        </ul>
+      </div>
+      <div class="con">
+        <h3>◈ 局限与思考</h3>
+        <ul>
+          <li><b>音质有差距：</b>参数化合成不如真实歌手细腻，情感表达有限——更像"会唱歌的音色"，而非歌手本尊</li>
+          <li><b>版权与伦理：</b>音色属于个人声音权益，克隆他人音色应先获得授权；采样歌曲也需留意授权范围</li>
+          <li><b>建模是简化版：</b>统计特征建模 ≠ 真正的深度学习声码器，效果上限受浏览器算力约束</li>
+          <li><b>创造力仍在人：</b>AI 只负责"唱"，真正动人的词与旋律，依然要靠人来写</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="edithint">
+      💡 想补充自己的观点？编辑本页 <b>index.html</b> 中注释「④ 应用场景与思考」标记的区块：复制一个 <b>&lt;div class="scene"&gt;</b> 就多一张场景卡，在下面的 <b>&lt;ul&gt;</b> 里加一行 <b>&lt;li&gt;</b> 就多一条分析，改完上传覆盖本文件即可。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>所有分析与合成均在你的浏览器本地完成（Web Audio 离线渲染），不上传任何音频；音色指纹与作品评价保存在浏览器 localStorage。</p>
+  <p>「深度学习」环节为教学演示：基于统计特征（音高分布 / 频谱明暗 / 气息动态）的参数化声源建模。</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
+
 <meta name="description" content="收录音色特征，用你的音色在浏览器里合成歌曲，并给作品打分。" />
 <link rel="stylesheet" href="style.css" />
 </head>
