@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 音乐 · 纯音实验室</title>
+<meta name="description" content="从音频提取旋律，在浏览器里学习旋律制作纯音乐，自由搭配配乐音效，并给作品打分。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 背景特效：极光 + 流光 -->
+<div class="aurora a1" aria-hidden="true"></div>
+<div class="aurora a2" aria-hidden="true"></div>
+<div class="aurora a3" aria-hidden="true"></div>
+<div class="beam b1" aria-hidden="true"></div>
+<div class="beam b2" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../">← 返回作品集</a>
+  <h1>AI 音乐 · 纯音实验室</h1>
+  <p class="sub">提取旋律 → 勾选融合 → 搭配音效 → 评价成长</p>
+</header>
+
+<main>
+
+  <!-- 三步上手 -->
+  <section class="steps" aria-label="使用流程">
+    <div class="step"><span class="s-num">1</span><b>提取旋律</b><em>导入音频学旋律，数量无上限</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">2</span><b>勾选融合</b><em>勾选几段旋律一起融合，搭配音效</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">3</span><b>做曲评价</b><em>多段旋律融合成曲，最长 3 分钟</em></div>
+  </section>
+
+  <!-- 舞台：可拖拽卡通音乐伙伴 -->
+  <section class="stage" id="stage" aria-label="卡通舞台">
+    <!-- 音乐伙伴 1：戴帽子的音符精灵 -->
+    <div class="buddy b-singer" style="left:8%;top:22%" title="按住我拖拽">
+      <svg viewBox="0 0 120 130" width="110" height="119">
+        <ellipse cx="60" cy="118" rx="40" ry="9" fill="#b9a3e8" opacity=".35"/>
+        <path d="M38 122 Q38 88 60 88 Q82 88 82 122 Z" fill="#7c5cff"/>
+        <path d="M46 122 Q46 96 60 96 Q74 96 74 122 Z" fill="#fff" opacity=".85"/>
+        <circle cx="60" cy="62" r="26" fill="#ffe3d2"/>
+        <path d="M34 56 Q34 34 60 34 Q86 34 86 56 Z" fill="#5a3fd6"/>
+        <ellipse cx="60" cy="38" rx="34" ry="12" fill="#6b4ee6"/>
+        <ellipse cx="60" cy="33" rx="34" ry="10" fill="#8f72ff"/>
+        <circle cx="60" cy="24" r="7" fill="#ffd76e"/>
+        <circle cx="50" cy="63" r="4.5" fill="#33255e"/>
+        <circle cx="70" cy="63" r="4.5" fill="#33255e"/>
+        <circle cx="51.5" cy="61.5" r="1.5" fill="#fff"/>
+        <circle cx="71.5" cy="61.5" r="1.5" fill="#fff"/>
+        <circle cx="42" cy="70" r="4" fill="#ffb3c8" opacity=".7"/>
+        <circle cx="78" cy="70" r="4" fill="#ffb3c8" opacity=".7"/>
+        <path d="M55 73 Q60 78 65 73" stroke="#33255e" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <rect x="80" y="66" width="7" height="16" rx="3.5" fill="#33255e" transform="rotate(-24 84 74)"/>
+        <circle cx="89" cy="63" r="6.5" fill="#33255e"/>
+        <circle cx="89" cy="63" r="3" fill="#ffd76e"/>
+      </svg>
+    </div>
+    <!-- 音乐伙伴 2：音符猫 -->
+    <div class="buddy b-cat" style="left:56%;top:10%" title="按住我拖拽">
+      <svg viewBox="0 0 110 110" width="96" height="96">
+        <ellipse cx="55" cy="100" rx="34" ry="7" fill="#b9a3e8" opacity=".35"/>
+        <path d="M30 34 L38 14 L48 32 Z" fill="#6b4ee6"/>
+        <path d="M80 34 L72 14 L62 32 Z" fill="#6b4ee6"/>
+        <path d="M33 31 L38 20 L44 30 Z" fill="#ffb3c8"/>
+        <path d="M77 31 L72 20 L66 30 Z" fill="#ffb3c8"/>
+        <circle cx="55" cy="52" r="30" fill="#fff" stroke="#6b4ee6" stroke-width="3"/>
+        <path d="M46 50 Q48 54 52 50" stroke="#33255e" stroke-width="2.5" fill="none" stroke-linecap="round" transform="rotate(180 49 50)"/>
+        <circle cx="46" cy="49" r="4" fill="#33255e"/>
+        <circle cx="64" cy="49" r="4" fill="#33255e"/>
+        <path d="M50 62 Q55 67 60 62" stroke="#33255e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M28 52 L14 50 M28 58 L15 60 M82 52 L96 50 M82 58 L95 60" stroke="#6b4ee6" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="88" cy="38" r="3" fill="#ffd76e"/>
+        <path d="M85 38 L85 24 Q92 22 93 30" stroke="#ffd76e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- 音乐伙伴 3：机器人 DJ -->
+    <div class="buddy b-bot" style="left:78%;top:48%" title="按住我拖拽">
+      <svg viewBox="0 0 120 120" width="100" height="100">
+        <ellipse cx="60" cy="110" rx="36" ry="8" fill="#b9a3e8" opacity=".35"/>
+        <line x1="60" y1="14" x2="60" y2="26" stroke="#5a3fd6" stroke-width="3"/>
+        <circle cx="60" cy="12" r="5" fill="#ffd76e"/>
+        <rect x="24" y="26" width="72" height="56" rx="18" fill="#8f72ff"/>
+        <rect x="32" y="34" width="56" height="38" rx="12" fill="#1f1740"/>
+        <circle cx="48" cy="53" r="7" fill="#7ee0ff"/>
+        <circle cx="72" cy="53" r="7" fill="#7ee0ff"/>
+        <rect x="52" y="66" width="16" height="4" rx="2" fill="#7ee0ff"/>
+        <rect x="16" y="40" width="10" height="26" rx="5" fill="#5a3fd6"/>
+        <rect x="94" y="40" width="10" height="26" rx="5" fill="#5a3fd6"/>
+        <rect x="40" y="82" width="40" height="22" rx="10" fill="#6b4ee6"/>
+        <circle cx="60" cy="93" r="6" fill="#ffd76e"/>
+      </svg>
+    </div>
+    <!-- 漂浮音符（也可拖拽） -->
+    <div class="buddy b-note1" style="left:34%;top:64%" title="按住我拖拽">
+      <svg viewBox="0 0 60 70" width="46" height="54">
+        <circle cx="20" cy="56" r="10" fill="#7c5cff"/>
+        <path d="M29 56 L29 18 Q40 14 44 24" stroke="#7c5cff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="45" cy="47" r="8" fill="#c86dd7"/>
+        <path d="M52 47 L52 20" stroke="#c86dd7" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="buddy b-note2" style="left:66%;top:74%" title="按住我拖拽">
+      <svg viewBox="0 0 60 70" width="40" height="46">
+        <circle cx="24" cy="54" r="9" fill="#5aa2ff"/>
+        <path d="M32 54 L32 16 Q44 12 46 24" stroke="#5aa2ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="stage-caption">✦ 舞台上的小家伙们都能按住拖拽</div>
+  </section>
+
+  <!-- ① 旋律库 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>① 旋律库</h2>
+      <span class="pill" id="voiceCount">0 段 · 已选 0</span>
+    </div>
+    <p class="hint">
+      导入一段<b>纯音乐或旋律清晰的音频</b>，系统会逐帧检测音高、量化成音符，学到它的<b>旋律走向与节奏骨架</b>（紫色曲线就是它的音高轮廓）。<b>提取数量无上限</b>，想学多少段都行。
+      每张卡片下方的「✓ 参与创作 / ＋ 不参与」可决定这段旋律<b>是否参与作曲</b>：勾选的多段旋律会在 ③ 中<b>融合成一首曲子</b>（轮流采用各段的音程走向与节奏）。
+      免费无版权来源推荐：Pixabay Music、FreePD、耳聆网。<b>手机上请用 mp3 / wav 格式</b>；若提示"提取不到旋律"，换一段音高清晰、3 秒以上的纯音乐试试。
+    </p>
+    <div class="addbar">
+      <label class="btn primary">♪ 导入旋律音频
+        <input type="file" id="fileIn" accept="audio/*" multiple hidden />
+      </label>
+    </div>
+    <div class="vgrid" id="voiceGrid"></div>
+    <div class="levelbox">
+      <div class="level-head"><b>学习进度</b><span id="levelName">尚未学习</span></div>
+      <div class="bar"><i id="levelBar" style="width:0%"></i></div>
+      <ul class="unlocks" id="unlockList"></ul>
+      <p class="lvlnote">每学一段旋律，模型就多掌握一种音程走向与节奏型 —— 样本越丰富，变奏出的曲子越有层次。</p>
+    </div>
+  </section>
+
+  <!-- ② 配乐音效库 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>② 配乐音效库</h2>
+      <span class="pill" id="fxCount">0 个</span>
+    </div>
+    <p class="hint">
+      挑出你想在音乐里呈现的配乐音效，点一下"＋ 添加 / ✓ 呈现"即可开关；不想用的点掉就不会出现在生成的曲子里。也可以<b>上传自己的音效音频</b>（mp3 / wav），系统会提取它的音高与明暗，做成可复用的自定义音效。
+    </p>
+    <div class="addbar">
+      <label class="btn ghost">＋ 上传自定义音效
+        <input type="file" id="fxFileIn" accept="audio/*" multiple hidden />
+      </label>
+      <span class="hint" style="margin:0">自定义音效最多 8 个，全部存在你自己的浏览器里。</span>
+    </div>
+    <div class="fxgrid" id="fxGrid"></div>
+  </section>
+
+  <!-- ③ 生成纯音乐 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>③ 生成纯音乐</h2>
+    </div>
+    <div class="genform">
+      <p class="picked-info" id="pickedInfo"></p>
+      <div class="frow">
+        <label>作品名称
+          <input id="workName" type="text" maxlength="30" placeholder="我的第一段音乐" />
+        </label>
+      </div>
+      <div class="frow">
+        <label>音乐风格
+          <select id="style">
+            <option value="ambient">🌙 背景氛围（舒缓，弱化鼓点）</option>
+            <option value="cheerful" selected>☀️ 轻快伴乐（明亮，有节奏）</option>
+            <option value="groove">🥁 律动伴乐（强调鼓与贝斯）</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" style="margin:-4px 0 4px">
+        <b>怎么"融合旋律"：</b>系统会把你在 ① 勾选的<b>多段旋律一起编排</b> —— 轮流采用各段的音程走向与节奏骨架，在新曲子里重现并变奏（移调、加和声、句尾长音），融合成一首而不是随机乱写。勾得越多，曲子的层次越丰富。配乐按你在 ② 勾选的音效呈现。<b>没有歌词、没有人声</b>，只有器乐与音效。
+      </p>
+      <label>时长：<b id="durVal">30</b> 秒（最长 3 分钟 / 180 秒）
+        <input type="range" id="dur" min="15" max="180" step="5" value="30" />
+      </label>
+      <div class="genbtns">
+        <button class="btn primary big" id="genBtn" type="button">✦ 生成音乐</button>
+      </div>
+      <p class="genstatus" id="genStatus"></p>
+      <div class="player" id="playerBox" hidden>
+        <audio id="player" controls></audio>
+        <a class="btn ghost" id="dl" href="#" download="ai-music.wav">⬇ 下载 WAV</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 作品与评价 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>④ 作品与评价</h2>
+      <span class="pill" id="workCount">0 段</span>
+    </div>
+    <div class="worklist" id="workList"></div>
+  </section>
+
+  <!-- ⑤ 应用场景与思考 ============================================
+       ★ 想增删观点 / 修改分析：直接编辑下面这个区块即可 ——
+       · 场景卡：复制或删除一个 <div class="scene">…</div>，改里面的文字
+       · 优劣分析：在 .pro / .con 两个 <ul> 里增删 <li> 条目
+       · 文字改动不影响任何样式和功能
+       ============================================================ -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>⑤ 应用场景与思考</h2>
+      <span class="pill">我为什么做它</span>
+    </div>
+
+    <div class="scene-grid">
+      <div class="scene">
+        <div class="s-icon">🌙</div>
+        <h3>背景音效的制作</h3>
+        <p>做视频、播客、PPT 或游戏时，总需要一段不抢戏的声音垫在下面。选择"背景氛围"风格，实验室会生成舒缓的旋律与和声、弱化鼓点，几秒钟就能得到一段贴合画面的底噪。</p>
+      </div>
+      <div class="scene">
+        <div class="s-icon">🔓</div>
+        <h3>打破音乐制作的门槛</h3>
+        <p>一段伴乐从编曲、录音到混音，门槛和成本把大多数人挡在门外。当制作工具装进每个人的浏览器，"做音乐"就从少数人的职业，变成所有人都能用的表达。</p>
+      </div>
+      <div class="scene">
+        <div class="s-icon">🎁</div>
+        <h3>伴乐制作</h3>
+        <p>vlog、短视频、课件、生日视频 —— 现成的音乐往往撞款，自己做的才刚好。选好音色与风格，生成一段"只属于这段画面"的伴乐，节奏和时长都由你定。</p>
+      </div>
+    </div>
+
+    <div class="procon">
+      <div class="pro">
+        <h3>✦ 优势</h3>
+        <ul>
+          <li><b>零门槛：</b>不需要乐器、乐理和录音棚，会用浏览器就能完成一次完整的音乐创作</li>
+          <li><b>零成本、零上传：</b>全部计算在本地浏览器完成，完全免费，声音隐私不出电脑</li>
+          <li><b>个性化表达：</b>旋律、配乐音效、风格、时长全部由使用者决定，比现成音乐更贴合具体场景</li>
+          <li><b>教学价值：</b>把"旋律提取 → 建模 → 变奏生成"的 AI 工作流完整摆在你眼前，每一步都能拆开看</li>
+        </ul>
+      </div>
+      <div class="con">
+        <h3>◈ 局限与思考</h3>
+        <ul>
+          <li><b>音质有差距：</b>参数化合成的音色不如真实乐器细腻，情感表达有限 —— 更像电子合成音，而非实录乐器</li>
+          <li><b>版权与伦理：</b>用他人的音频做特征提取时请留意授权范围；生成的音乐也不要冒用他人作品</li>
+          <li><b>建模是简化版：</b>统计特征建模 ≠ 真正的深度学习声码器，效果上限受浏览器算力约束</li>
+          <li><b>创造力仍在人：</b>AI 学的是已有旋律的走向并做变奏，真正打动人的原创构思，依然要靠人来提供</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="edithint">
+      💡 想补充自己的观点？编辑本页 <b>index.html</b> 中注释「⑤ 应用场景与思考」标记的区块：复制一个 <b>&lt;div class="scene"&gt;</b> 就多一张场景卡，在下面的 <b>&lt;ul&gt;</b> 里加一行 <b>&lt;li&gt;</b> 就多一条分析，改完上传覆盖本文件即可。
+    </div>
+  </section>
+
+  <!-- ⑥ 横屏小游戏 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>⑥ 音控跳跳乐</h2>
+      <span class="pill" id="bestLabel">最高 0</span>
+    </div>
+    <p class="hint">
+      站在柱子上纹丝不动，蓄好力 / 用声音把TA送向下一根柱子 —— 只有起跳的瞬间才会向前飞。柱子从宽平到窄高、间距忽远忽近，越往后越考验手感 —— 每稳稳落上一根就加分，且越往后加分越多。
+    </p>
+
+    <div class="game-toolbar">
+      <div class="seg" role="group" aria-label="控制方式">
+        <button class="seg-btn on" data-mode="button" type="button">⌨ 按钮蓄力</button>
+        <button class="seg-btn" data-mode="voice" type="button">🎤 声音控制</button>
+      </div>
+      <div class="char-pick" role="group" aria-label="选择角色">
+        <span>角色：</span>
+        <button class="char-btn on" data-char="singer" type="button">🎵 音符精灵</button>
+        <button class="char-btn" data-char="cat" type="button">🐱 音符猫</button>
+        <button class="char-btn" data-char="bot" type="button">🤖 机器人</button>
+      </div>
+    </div>
+
+    <div class="game-wrap">
+      <canvas id="gameCanvas" width="960" height="360" aria-label="跳跳乐游戏画面"></canvas>
+      <div class="game-overlay" id="overlay">
+        <div class="ov-card">
+          <b>准备好挑战了吗？</b>
+          <p id="mouseHint">按钮模式：按住蓄力，松开起跳；也可以按空格键</p>
+          <button class="btn primary big" id="startBtn" type="button">▶ 开始游戏</button>
+        </div>
+      </div>
+      <div class="game-overlay" id="overOverlay" hidden>
+        <div class="ov-card">
+          <b>掉下去啦！</b>
+          <p>本局得分 <strong id="finalScore">0</strong> · 历史最高 <strong id="finalBest">0</strong></p>
+          <button class="btn primary big" id="retryBtn" type="button">↻ 再来一局</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-controls">
+      <button class="btn primary big" id="jumpBtn" type="button">按住蓄力 · 松开跳跃</button>
+      <div class="power"><i id="powerFill"></i></div>
+      <div class="voice-box" id="voiceBox" hidden>
+        <button class="btn ghost" id="micBtn" type="button">启用麦克风</button>
+        <div class="voice-meter"><i id="voiceFill"></i></div>
+        <span class="voice-status" id="voiceStatus">声音越大，跳得越高</span>
+      </div>
+      <span class="cur-score">当前 <b id="curScore">0</b> 分</span>
+    </div>
+    <p class="game-note">难度会在后期到达临界：柱子落脚面积不会小到无法辨认，间距忽远忽近但有上限，高低差也不会夸张到跳不过去 —— 做到有挑战但不劝退。</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>所有分析与合成均在你的浏览器本地完成（Web Audio 离线渲染），不上传任何音频；学到的旋律、音效开关与作品评价保存在浏览器 localStorage。</p>
+  <p>「学习旋律」环节为教学演示：逐帧检测音高并量化成音符，提取音程走向与节奏骨架，再做参数化变奏生成。</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
