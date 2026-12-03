@@ -33,22 +33,18 @@
   function finite(v, fallback) {
     return typeof v === "number" && isFinite(v) ? v : fallback;
   }
-  // 音色特征清洗：所有字段必须是有限数，否则视为无效音色
+  // 音色特征清洗：只有音高无效才拒绝；其余字段异常一律用安全默认值兜底，尽量让音频导得进来
   function sanitizeFeatures(fp) {
     if (!fp) return null;
     var pitch = finite(fp.pitch, 0);
-    var bright = finite(fp.bright, NaN);
-    var dyn = finite(fp.dyn, NaN);
-    var voiced = finite(fp.voiced, NaN);
-    var pitchStd = finite(fp.pitchStd, NaN);
-    if (!(pitch > 60 && pitch < 2000) || !isFinite(bright) || !isFinite(dyn) ||
-        !isFinite(voiced) || !isFinite(pitchStd)) return null;
+    // 检测出的基频合理范围放宽到 30~3000Hz，覆盖男低音/童声/乐器
+    if (!(pitch > 30 && pitch < 3000)) return null;
     return {
       pitch: pitch,
-      pitchStd: clamp(pitchStd, 0, 500),
-      bright: clamp(bright, 0, 1),
-      dyn: clamp(dyn, 0, 1),
-      voiced: clamp(voiced, 0, 1),
+      pitchStd: clamp(finite(fp.pitchStd, 0), 0, 500),
+      bright: clamp(finite(fp.bright, 0.3), 0, 1),
+      dyn: clamp(finite(fp.dyn, 0.3), 0, 1),
+      voiced: clamp(finite(fp.voiced, 0.5), 0, 1),
       seconds: finite(fp.seconds, 0)
     };
   }
@@ -242,7 +238,7 @@
     var meanR = voicedRms.reduce(function (a, b) { return a + b; }, 0) / voicedRms.length;
     // 全静音或解码异常时 meanR 可能为 0 / NaN，此时动态值给安全下限，绝不让 NaN 流出去
     var dyn = meanR > 1e-9 && isFinite(meanR)
-      ? clamp(Math.sqrt(voicedRms.reduce(function (a, b) { a += (b - meanR) * (b - meanR); }, 0) / voicedRms.length) / meanR / 0.7, 0.05, 1)
+      ? clamp(Math.sqrt(voicedRms.reduce(function (a, b) { return a + (b - meanR) * (b - meanR); }, 0) / voicedRms.length) / meanR / 0.7, 0.05, 1)
       : 0.05;
     var voiced = clamp(frameCount ? pitches.length / frameCount : 0, 0.05, 1);
 
