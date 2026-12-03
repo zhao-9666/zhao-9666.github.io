@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>[作业1] 我的 AI 工具使用历程 · 过程展示</title>
+<meta name="description" content="从零搭建 GitHub 作品集、做 MLP 可视化程序、再到纯音乐制作实验室——用 AI 工具一路把想法做成作品的完整历程。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 秋天落叶背景 -->
+<div class="leaves" aria-hidden="true">
+  <span class="leaf" style="--x:6%;--d:0s;--dur:11s;--s:1.1;--r:20deg">🍂</span>
+  <span class="leaf" style="--x:18%;--d:3s;--dur:14s;--s:.8;--r:-30deg">🍁</span>
+  <span class="leaf" style="--x:31%;--d:6s;--dur:12s;--s:1.25;--r:45deg">🍂</span>
+  <span class="leaf" style="--x:46%;--d:1s;--dur:15s;--s:.9;--r:-15deg">🍁</span>
+  <span class="leaf" style="--x:60%;--d:5s;--dur:13s;--s:1.15;--r:35deg">🍂</span>
+  <span class="leaf" style="--x:73%;--d:2s;--dur:16s;--s:.75;--r:-40deg">🍁</span>
+  <span class="leaf" style="--x:86%;--d:7s;--dur:12s;--s:1.05;--r:25deg">🍂</span>
+  <span class="leaf" style="--x:94%;--d:4s;--dur:14s;--s:.85;--r:-20deg">🍁</span>
+</div>
+
+<header class="top">
+  <a class="back" href="../">← 返回作品集</a>
+  <div class="kicker"><span>[作业1]</span><span>过程展示</span></div>
+  <h1>我的 AI 工具使用历程</h1>
+  <p class="sub">从一个想法到真正做出来 —— 建站、可视化、纯音乐，一路踩坑一路改</p>
+  <div class="harvest">
+    <span>🍁 三段旅程</span><span>✦ 关键节点</span><span>🛠 全程与 AI 协作</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 总览 -->
+  <section class="panel overview">
+    <div class="panel-head">
+      <h2>🍂 一路走来的路线图</h2>
+      <span class="pill">点开下面的面板看细节</span>
+    </div>
+    <div class="roadmap">
+      <div class="rm"><span class="rm-dot">1</span><b>搭起 GitHub 作品集</b><em>从零开始，踩遍账号 / 仓库 / Token 的坑</em></div>
+      <div class="rm"><span class="rm-dot">2</span><b>MLP 可视化程序</b><em>把神经网络训练做成能拖拽的实验</em></div>
+      <div class="rm"><span class="rm-dot">3</span><b>纯音乐制作实验室</b><em>反复迭代，从 AI 歌手走到旋律融合</em></div>
+    </div>
+  </section>
+
+  <!-- ========== 第一章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="ch-badge">第一章</span>
+      <div>
+        <h2>🌱 从零搭起 GitHub 作品集</h2>
+        <p>想要一个免费、简约、科技风、自己能随时编辑的展示网站。</p>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <details class="fold" open>
+        <summary><span class="q">起点</span><b>我想做一个个人成果展示网站</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>最初的需求：一个<b>免费的 GitHub 网站</b>，科技风背景，界面简约，能上传内容、方便后续自己编辑，用来展示个人成果。</p>
+          <ul class="trace">
+            <li>方案：GitHub Pages 静态站，免费、零依赖。</li>
+            <li>风格：深色科技风 + 粒子网络 + 网格背景。</li>
+            <li>结构：网站信息与作品列表拆成独立数据文件，改内容不用碰代码。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">踩坑</span><b>账号和仓库名，错了两次</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>访问地址一开始写成 <code>zzj903.github.io</code>，但这个账号并不存在。核对后我的真实用户名是 <code>zhao-9666</code>。</p>
+          <ul class="trace">
+            <li>用户名写错：zzj903 → zhao-9666。</li>
+            <li>仓库名写错：<code>zzi903.github.io</code> → <code>zhao-9666.github.io</code>。</li>
+            <li>关键规则：<b>个人主页仓库名必须等于用户名</b>；还排查过"点击网站直接进 MLP 页"的路径问题。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">权限</span><b>Token 权限与页面打磨</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>创建 Token 时按教程找 <b>Repository permissions → Contents → Read and write</b>，一开始在界面上找不到入口，逐项对照才配好。</p>
+          <ul class="trace">
+            <li>把「你的名字」改成<b>我的作品展示网页</b>，成果数改为 1，坐标改成<b>中国 · 苏州</b>。</li>
+            <li>把 MLP 程序并进成果，点击卡片可跳转。</li>
+            <li>加过「上传 / 管理」面板，后来觉得多余，连按钮带代码彻底删掉。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 第二章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="ch-badge">第二章</span>
+      <div>
+        <h2>📈 MLP 可视化程序</h2>
+        <p>把神经网络的训练过程，做成能亲手改权重、看得见的实验。</p>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <details class="fold">
+        <summary><span class="q">整合</span><b>把可视化程序搬进作品集</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>把原本独立的 <code>mlp-stock</code> 程序并入作品集：清空首页原有成果，把它作为一张成果卡片加进去，点击即可跳转。</p>
+          <ul class="trace">
+            <li>新建 <code>mlp/</code> 页面，加入「← 返回作品集」入口。</li>
+            <li>整体整理成一个文件夹，方便上传 GitHub。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">实验</span><b>四只虚构股票的涨跌概率实验</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>把一个 <b>XOR 神经网络</b>改造成四只虚构股票的涨跌概率实验场：</p>
+          <ul class="trace">
+            <li>粒子构成的<b>概率场</b>与网络结构可拖拽，能亲手改写权重。</li>
+            <li>看着 <b>Adam 优化器用 300 轮把 7 个参数学到 4/4 全对</b>，训练过程第一次肉眼可见。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========== 第三章 ========== -->
+  <section class="chapter">
+    <div class="chapter-head">
+      <span class="ch-badge">第三章</span>
+      <div>
+        <h2>🎵 从 AI 歌手到纯音乐实验室</h2>
+        <p>迭代最多的一段：想法不断成形，也不断推翻重来。</p>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <details class="fold">
+        <summary><span class="q">设想</span><b>"AI 歌手"小程序的六条要求</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>最初想做「AI 歌手」：免费提取音色 / 曲风 / 音调（上限 6、可删除）、录入自己的音色、生成 60 秒内歌曲、给作品评价、卡通小人可拖拽 + 淡紫流光、标记 [作业3] 并生成封面。</p>
+          <ul class="trace">
+            <li>做成浏览器端 <b>Web Audio 离线渲染</b>，合成全在本地。</li>
+            <li>用参数化哼唱模拟"唱歌"，并诚实标注与真实歌声的差距。</li>
+            <li>确认访客数据各自独立（localStorage，不上传、不互通）。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">游戏</span><b>声音控制的横屏小游戏</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>在页面最后插入横屏小游戏：声音大小或按钮按住时长控制跳跃高度，柱子有难度、计分和最高分，角色用页面上的卡通人物。</p>
+          <ul class="trace">
+            <li>提供「按钮蓄力」和「🎤 声音控制」两种玩法，可切换。</li>
+            <li>间距改成节奏化的忽远忽近；改成站柱子上不动、只有跳跃时才前移。</li>
+            <li>落脚面积和间距都设上限，有挑战但不劝退。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">排错</span><b>手机音频导入的一连串报错</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>上传音频在手机上报错、NaN 报错、"提取不到有效声音"、生成只会"啊啊"不会唱汉字……逐个排查解决：</p>
+          <ul class="trace">
+            <li>手机兼容：FileReader 读文件、decodeAudioData 回调、iOS 用 audio/mp4、长音频降采样。</li>
+            <li>NaN 根因：求动态起伏时 <code>reduce</code> 漏写 <code>return</code>，修好并加数值防护。</li>
+            <li>阈值太严导致"提取不到声音"：改成降级策略；"唱汉字"确认是参数化哼唱的限制并写进说明。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">转向</span><b>取消人声录制，改为纯音乐制作</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>一次重要转向：从"AI 歌手（歌词 + 唱歌）"改为"纯音乐制作"。</p>
+          <ul class="trace">
+            <li>去掉麦克风录音，删除歌词输入与整套唱歌算法（音节、元音共振峰、咬字）。</li>
+            <li>换成"音色特征 + 风格 → 器乐旋律 + 鼓组 / 贝斯 / 琶音"的纯音乐引擎。</li>
+            <li>应用场景改为<b>背景音效的制作</b>与<b>伴乐制作</b>，封面重画成戴耳机作曲。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="fold">
+        <summary><span class="q">升级</span><b>配乐库 · 旋律提取 · 多段融合</b><i class="caret">▾</i></summary>
+        <div class="fold-body">
+          <p>最后几轮升级，把创作自由度逐步放开：</p>
+          <ul class="trace">
+            <li><b>配乐音效库：</b>内置底鼓 / 军鼓 / 贝斯等 8 种音效，可勾选是否呈现，也能上传自定义音效。</li>
+            <li><b>音色提取 → 旋律提取：</b>逐帧检测音高画出音高曲线，生成时学习音程走向与节奏骨架做变奏。</li>
+            <li><b>无上限 + 勾选融合 + 3 分钟：</b>旋律想学多少都行，勾选的多段轮流融合成一首，时长上限提到 180 秒。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 回头看 -->
+  <section class="panel recap">
+    <div class="panel-head"><h2>🍁 回头看</h2><span class="pill">一路学会了什么</span></div>
+    <div class="recap-grid">
+      <div class="rc"><b>把想法说清楚</b><p>每次迭代先把需求讲明白，AI 才能变成对的代码。</p></div>
+      <div class="rc"><b>接受反复推翻</b><p>歌手→纯音乐、录音→导入、单段→融合，改方向并不可怕。</p></div>
+      <div class="rc"><b>像侦探一样排错</b><p>NaN、格式不支持、阈值太严，每个报错都能找到根因。</p></div>
+      <div class="rc"><b>把过程做成作品</b><p>这一页，就是把"历程"变成可展示内容的尝试。</p></div>
+    </div>
+    <p class="edithint">💡 想补充经历？编辑本页 <b>index.html</b>：每个 <b>&lt;details class="fold"&gt;</b> 就是一个折叠面板，复制一份改标题和内容即可。</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>这一页记录了我与 AI 工具协作、把三个想法一步步做成作品的过程。</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
