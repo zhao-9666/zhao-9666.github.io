@@ -1,0 +1,129 @@
+/* ============================================================
+   speech.css —— 语音实验室专属样式（复用 style.css 的变量与面板风格）
+   ============================================================ */
+
+/* 文本域 */
+.field-label { display: block; margin: 4px 0 6px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+#ttsText {
+  width: 100%; font-family: inherit; font-size: 15px; line-height: 1.8;
+  color: var(--ink); padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.82);
+  outline: none; resize: vertical; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+#ttsText:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,255,0.14); }
+
+/* 朗读风格区 */
+.style-block {
+  margin: 16px 0 4px; padding: 16px 18px;
+  background: rgba(124,92,255,0.05); border: 1px dashed var(--line); border-radius: 14px;
+}
+.style-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.style-head b { font-size: 14px; color: var(--ink); }
+.style-now {
+  font-size: 12px; color: var(--accent); background: rgba(124,92,255,0.1);
+  padding: 3px 11px; border-radius: 999px;
+}
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset {
+  font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 8px 13px; border-radius: 999px; color: var(--muted);
+  background: #fff; border: 1px solid var(--line);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.preset:hover { transform: translateY(-2px); border-color: var(--accent); color: var(--accent); }
+.preset.active {
+  color: #fff; border-color: transparent;
+  background: linear-gradient(120deg, #7c5cff, #c86dd7);
+  box-shadow: 0 4px 12px rgba(124,92,255,0.25);
+}
+.import-style { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.btn.sm { padding: 7px 14px; font-size: 12.5px; }
+.style-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.style-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12.5px; padding: 6px 8px 6px 13px; border-radius: 999px; cursor: pointer;
+  color: var(--muted); background: #fff; border: 1px solid var(--line);
+}
+.style-chip.active { color: var(--accent); border-color: var(--accent); background: rgba(124,92,255,0.08); }
+.style-chip .del {
+  width: 18px; height: 18px; line-height: 16px; text-align: center; border-radius: 50%;
+  color: var(--faint); font-size: 12px; border: 1px solid var(--line); background: #fff;
+}
+.style-chip .del:hover { color: var(--err); border-color: var(--err); }
+
+/* 控制滑块区 */
+.ttl-controls {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px;
+  margin: 18px 0 16px; padding: 16px 18px;
+  background: rgba(255,255,255,0.55); border: 1px solid var(--line); border-radius: 14px;
+}
+.ctl { display: grid; gap: 7px; font-size: 13px; color: var(--muted); }
+.ctl b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.ctl select, .ctl input[type="range"] { width: 100%; }
+.ctl select {
+  font-family: inherit; font-size: 14px; color: var(--ink);
+  padding: 9px 12px; border-radius: 11px; border: 1px solid var(--line);
+  background: #fff; outline: none; cursor: pointer;
+}
+.ctl input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+/* 按钮行 */
+.btnrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mini-note { font-size: 12.5px; color: var(--faint); }
+
+/* 语音识别：麦克风动画 */
+.asr-mic {
+  width: 88px; height: 88px; margin: 6px auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fff, #eadfff);
+  border: 2px solid var(--line); box-shadow: var(--shadow);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.asr-mic.listening {
+  animation: micPulse 1.2s var(--ease) infinite;
+  border-color: var(--err);
+  box-shadow: 0 0 0 0 rgba(214,69,98,0.4), var(--shadow);
+}
+@keyframes micPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(214,69,98,0.42), var(--shadow); transform: scale(1); }
+  70%  { box-shadow: 0 0 0 22px rgba(214,69,98,0), var(--shadow); transform: scale(1.06); }
+  100% { box-shadow: 0 0 0 0 rgba(214,69,98,0), var(--shadow); transform: scale(1); }
+}
+.asr-live {
+  min-height: 96px; margin-bottom: 16px; padding: 16px 18px;
+  font-size: 16px; line-height: 1.8; color: var(--ink); white-space: pre-wrap;
+  background: rgba(255,255,255,0.82); border: 1px solid var(--line); border-radius: 14px;
+}
+.asr-live.placeholder { color: var(--faint); font-size: 14px; }
+.tiny-warn { margin: 12px 0 0; min-height: 1em; font-size: 12.5px; color: var(--err); line-height: 1.7; }
+
+/* 场景卡 */
+.scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 6px; }
+.scene {
+  padding: 20px 18px; text-align: center;
+  background: rgba(255,255,255,0.72); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.sc-icon { font-size: 34px; margin-bottom: 8px; }
+.scene h3 { margin: 0 0 8px; font-size: 15px; color: #4a3aa0; }
+.scene p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--muted); }
+.limit-box {
+  margin-top: 18px; padding: 16px 18px;
+  background: rgba(124,92,255,0.07); border: 1px solid var(--line); border-radius: 14px;
+}
+.limit-box p { margin: 0; font-size: 13px; line-height: 1.9; color: var(--muted); }
+.limit-box b { color: var(--ink); }
+
+/* 页脚 */
+.foot {
+  position: relative; z-index: 2; max-width: 980px; margin: 0 auto;
+  padding: 8px 20px 40px; text-align: center; color: var(--faint); font-size: 12.5px; line-height: 1.9;
+}
+.foot p { margin: 2px 0; }
+
+/* 响应式 */
+@media (max-width: 720px) {
+  .ttl-controls { grid-template-columns: 1fr; }
+  .scene-grid { grid-template-columns: 1fr; }
+}

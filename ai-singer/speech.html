@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>作业三 · 语音实验室</title>
+<meta name="description" content="浏览器端的文字朗读与语音识别：输入文字让它读出来，或对着麦克风说话转成文字。" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="speech.css" />
+</head>
+<body>
+
+<!-- 背景特效：极光 + 流光 -->
+<div class="aurora a1" aria-hidden="true"></div>
+<div class="aurora a2" aria-hidden="true"></div>
+<div class="aurora a3" aria-hidden="true"></div>
+<div class="beam b1" aria-hidden="true"></div>
+<div class="beam b2" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="back" href="../">← 返回作品集</a>
+  <h1>作业三 · AI 音乐实验室</h1>
+  <p class="sub">文字朗读 · 语音识别 · 都在浏览器本地完成</p>
+  <nav class="modtabs" aria-label="模块切换">
+    <a class="modtab" href="index.html">🎵 纯音乐制作</a>
+    <a class="modtab active" href="speech.html" aria-current="page">🎤 语音实验室</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- 三步上手 -->
+  <section class="steps" aria-label="使用流程">
+    <div class="step"><span class="s-num">1</span><b>输入或说出</b><em>打字，或对着麦克风讲</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">2</span><b>朗读 / 转写</b><em>让文字读出来，或把话转成字</em></div>
+    <div class="s-arrow">→</div>
+    <div class="step"><span class="s-num">3</span><b>搭配使用</b><em>识别结果可一键送去朗读</em></div>
+  </section>
+
+  <!-- ① 文字转语音 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>① 文字转语音 · 朗读</h2>
+      <span class="pill" id="ttsState">就绪</span>
+    </div>
+    <p class="hint">
+      输入任意文字，点「开始朗读」让浏览器读出来。可切换语音、调整语速与音调。
+      这是浏览器自带的 <b>Web Speech 语音合成</b>，不需要联网上传文字；
+      能用的声音取决于你的设备装了哪些语音包（中文一般可选「晓晓 / 云希 / Microsoft Huihui」等）。
+    </p>
+    <label class="field-label" for="ttsText">要朗读的文字</label>
+    <textarea id="ttsText" rows="5" placeholder="例如：欢迎来到我的 AI 音乐实验室，今天带你用声音做点好玩的东西。">欢迎来到我的 AI 音乐实验室。输入一段文字，我就能把它读出来给你听。</textarea>
+
+    <!-- 朗读风格：预设 + 导入 -->
+    <div class="style-block">
+      <div class="style-head"><b>朗读风格</b><span class="style-now" id="styleNow">默认</span></div>
+      <div class="preset-row" id="presetRow">
+        <button class="preset" data-preset="default" type="button">🔊 默认</button>
+        <button class="preset" data-preset="news" type="button">📰 新闻播报</button>
+        <button class="preset" data-preset="gentle" type="button">🌙 温柔讲述</button>
+        <button class="preset" data-preset="lively" type="button">✨ 活泼可爱</button>
+        <button class="preset" data-preset="steady" type="button">🧭 沉稳男声</button>
+        <button class="preset" data-preset="robot" type="button">🤖 机器人</button>
+      </div>
+      <div class="import-style">
+        <label class="btn ghost sm">♪ 导入音频学风格
+          <input type="file" id="styleFile" accept="audio/*" hidden />
+        </label>
+        <span class="mini-note">导入一段你的声音或喜欢的声音，提取音高/节奏/明暗来调朗读</span>
+      </div>
+      <div class="style-chips" id="styleChips"></div>
+    </div>
+
+    <div class="ttl-controls">
+      <label class="ctl">语音
+        <select id="voiceSel"><option value="">（加载中…）</option></select>
+      </label>
+      <label class="ctl">语速 <b id="rateVal">1.0</b>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1" />
+      </label>
+      <label class="ctl">音调 <b id="pitchVal">1.0</b>
+        <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1" />
+      </label>
+      <label class="ctl">音量 <b id="volVal">1.0</b>
+        <input type="range" id="vol" min="0" max="1" step="0.1" value="1" />
+      </label>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" id="speakBtn" type="button">▶ 开始朗读</button>
+      <button class="btn ghost" id="stopBtn" type="button" disabled>■ 停止</button>
+      <span class="mini-note" id="ttsNote"></span>
+    </div>
+  </section>
+
+  <!-- ② 语音识别 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>② 语音识别 · 转文字</h2>
+      <span class="pill" id="asrState">未开始</span>
+    </div>
+    <p class="hint">
+      点「开始识别」，对着麦克风说中文，系统会实时把你说的话转成文字。
+      识别文字后，可一键送去上面的朗读模块读出来，形成「说 → 转写 → 朗读」的闭环。
+    </p>
+    <div class="asr-mic" id="asrMic" aria-hidden="true">🎙️</div>
+    <div class="asr-live" id="asrLive">点击开始识别后，你说的话会显示在这里…</div>
+    <div class="btnrow">
+      <button class="btn primary" id="asrBtn" type="button">🎙 开始识别</button>
+      <button class="btn ghost" id="asrToTts" type="button" disabled>→ 送去朗读</button>
+      <button class="btn ghost" id="asrClear" type="button">清空</button>
+    </div>
+    <p class="tiny-warn" id="asrWarn"></p>
+  </section>
+
+  <!-- ③ 说明 -->
+  <section class="panel">
+    <div class="panel-head"><h2>③ 关于这个模块</h2></div>
+    <div class="scene-grid">
+      <div class="scene">
+        <div class="sc-icon">🔊</div>
+        <h3>朗读 · 文字转语音</h3>
+        <p>把写好的文案读出来：做视频旁白试听、给文章配个语音、或者单纯听听自己写的句子顺不顺口。</p>
+      </div>
+      <div class="scene">
+        <div class="sc-icon">🗣️</div>
+        <h3>识别 · 语音转文字</h3>
+        <p>把说的话记下来：口述记录灵感、把口头描述变成可编辑的文字，再交给朗读模块处理。</p>
+      </div>
+      <div class="scene">
+        <div class="sc-icon">🔁</div>
+        <h3>组合玩法</h3>
+        <p>先说话转成文字，再挑个声音读出来——和旁边的「纯音乐制作」搭配，就能做出带旁白的小作品。</p>
+      </div>
+    </div>
+    <div class="limit-box">
+      <p><b>能力与限制：</b>朗读与识别都基于浏览器自带的 Web Speech API，文字不上传服务器（识别功能本身由浏览器厂商的语音服务处理，需要联网，国内网络偶尔会失败，届时会给出提示）。中文朗读音色取决于设备安装的语音包，不同电脑/手机听到的声音不同。本模块为教学演示，非专业级语音产品。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>所有朗读与识别均调用浏览器原生能力，本页不存储你的文字或录音。</p>
+  <p>作业三 · AI 音乐实验室 · 纯音乐制作 / 语音实验室</p>
+</footer>
+
+<script src="speech.js"></script>
+</body>
+</html>
